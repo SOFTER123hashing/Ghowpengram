@@ -1,0 +1,62 @@
+name: Build Ghowpengram (Windows)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-windows:
+    runs-on: windows-2022
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Setup MSVC x64
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Cache prepared Libraries
+        id: cache-libs
+        uses: actions/cache@v4
+        with:
+          path: ..\Libraries
+          key: win64-libs-${{ hashFiles('Telegram/build/prepare/win.py', 'Telegram/build/prepare/win.bat') }}
+
+      - name: Prepare dependencies
+        if: steps.cache-libs.outputs.cache-hit != 'true'
+        shell: cmd
+        run: |
+          set "PKG_CONFIG_PATH=/c/Libraries/win64/local/lib/pkgconfig"
+          call Telegram\build\prepare\win.bat silent
+
+      - name: Configure CMake
+        shell: cmd
+        working-directory: Telegram
+        run: |
+          set "API_ID=${{ secrets.TDESKTOP_API_ID }}"
+          set "API_HASH=${{ secrets.TDESKTOP_API_HASH }}"
+          if "%API_ID%"=="" set "API_ID=17349"
+          if "%API_HASH%"=="" set "API_HASH=344583e45741c457fe1862106095a5eb"
+          call configure.bat x64 -D TDESKTOP_API_ID=%API_ID% -D TDESKTOP_API_HASH=%API_HASH% -D CMAKE_MSVC_DEBUG_INFORMATION_FORMAT=Embedded -D DESKTOP_APP_DISABLE_AUTOUPDATE=OFF -D OWPENGRAM_BUILD=0
+
+      - name: Build Release
+        shell: cmd
+        run: |
+          msbuild out\Telegram.sln /t:Telegram /p:Configuration=Release /m /nr:false /v:minimal
+
+      - name: Upload Ghowpengram.exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ghowpengram-win64
+          path: out/Release/Ghowpengram.exe
