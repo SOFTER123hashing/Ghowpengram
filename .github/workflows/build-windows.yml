@@ -53,7 +53,7 @@ jobs:
       - name: Build Release
         shell: cmd
         run: |
-          msbuild out\Telegram.sln /t:Telegram /p:Configuration=Release /p:PreferredToolArchitecture=x64 /p:CL_MPCount=2 /m:2 /nr:false /v:minimal
+          msbuild out\Telegram.sln /t:Telegram /p:Configuration=Release /p:PreferredToolArchitecture=x64 /p:CL_MPCount=1 /m:3 /nr:false /v:minimal
 
       - name: Upload Ghowpengram.exe
         uses: actions/upload-artifact@v4
