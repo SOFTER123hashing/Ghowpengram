@@ -1960,6 +1960,37 @@ void FillContextMenuItems(
 				list->controller());
 		}
 	}
+	if (item && !item->isService()) {
+		const auto itemId = item->fullId();
+		const auto owner = &list->controller()->session().data();
+		const auto controller = list->controller();
+		const auto currentText = item->originalText().text;
+		result->addAction(u"Изменить локально"_q, [=] {
+			controller->show(Box([=](not_null<Ui::GenericBox*> box) {
+				box->setTitle(rpl::single(u"Изменить локально"_q));
+				const auto field = box->addRow(
+					object_ptr<Ui::InputField>(
+						box,
+						st::defaultInputField,
+						Ui::InputField::Mode::MultiLine,
+						rpl::single(u"Текст сообщения"_q),
+						currentText),
+					st::boxRowPadding);
+				box->setFocusCallback([=] {
+					field->setFocusFast();
+				});
+				box->addButton(tr::lng_settings_save(), [=] {
+					if (const auto target = owner->message(itemId)) {
+						target->editLocally({ field->getLastText() });
+					}
+					box->closeBox();
+				});
+				box->addButton(tr::lng_cancel(), [=] {
+					box->closeBox();
+				});
+			}));
+		}, &st::menuIconEdit);
+	}
 	if (item && !item->editHistory().empty()) {
 		const auto history = item->editHistory();
 		const auto current = item->originalText();

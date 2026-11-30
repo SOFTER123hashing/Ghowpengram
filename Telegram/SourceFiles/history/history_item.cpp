@@ -2361,6 +2361,15 @@ const std::vector<TextWithEntities> &HistoryItem::editHistory() const {
 	return _editHistory;
 }
 
+void HistoryItem::editLocally(TextWithEntities text) {
+	if (!_text.text.isEmpty() && _text.text != text.text) {
+		recordEditHistory(_text);
+	}
+	setTextValue(std::move(text), true);
+	_history->owner().requestItemViewRefresh(this);
+	_history->owner().requestItemResize(this);
+}
+
 bool HistoryItem::canLookupMessageAuthor() const {
 	return isRegular()
 		&& !isService()

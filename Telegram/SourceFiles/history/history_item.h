@@ -214,6 +214,7 @@ public:
 	[[nodiscard]] bool isDeletedLocally() const;
 	void recordEditHistory(TextWithEntities previous);
 	[[nodiscard]] const std::vector<TextWithEntities> &editHistory() const;
+	void editLocally(TextWithEntities text);
 	[[nodiscard]] bool canLookupMessageAuthor() const;
 	[[nodiscard]] bool skipNotification() const;
 	[[nodiscard]] bool isUserpicSuggestion() const;

@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "data/data_session.h"
 
+#include "owpengram/ghowpengram_settings.h"
 #include "main/main_session.h"
 #include "main/main_session_settings.h"
 #include "main/main_app_config.h"
@@ -3071,7 +3072,8 @@ void Session::updateEditedMessage(const MTPMessage &data) {
 	}, [&](const MTPDmessageService &data) {
 		existing->applyEdition(data);
 	}, [&](const MTPDmessage &data) {
-		if (existing->originalText().text != qs(data.vmessage())) {
+		if (Ghowpengram::SaveEditHistory()
+			&& existing->originalText().text != qs(data.vmessage())) {
 			existing->recordEditHistory(existing->originalText());
 		}
 		existing->applyEdition(HistoryMessageEdition(_session, data));
@@ -3346,20 +3348,71 @@ void Session::processMessagesDeleted(
 		return;
 	}
 
+	if (Ghowpengram::AntiDelete()) {
+		for (const auto &messageId : data) {
+			const auto i = list ? list->find(messageId.v) : Messages::iterator();
+			if (list && i != list->end()) {
+				i->second->markDeletedLocally();
+			} else if (affected) {
+				affected->unknownMessageDeleted(messageId.v);
+			}
+		}
+		return;
+	}
+
+	auto toDestroy = std::vector<not_null<HistoryItem*>>();
+	auto historiesToCheck = base::flat_set<not_null<History*>>();
 	for (const auto &messageId : data) {
 		const auto i = list ? list->find(messageId.v) : Messages::iterator();
 		if (list && i != list->end()) {
-			i->second->markDeletedLocally();
+			const auto history = i->second->history();
+			toDestroy.push_back(i->second);
+			historiesToCheck.emplace(history);
 		} else if (affected) {
 			affected->unknownMessageDeleted(messageId.v);
+		}
+	}
+	if (!toDestroy.empty()) {
+		notifyItemsAboutToBeDestroyed(toDestroy);
+		for (const auto &item : toDestroy) {
+			item->destroy();
+		}
+	}
+	for (const auto &history : historiesToCheck) {
+		if (!history->chatListMessageKnown()) {
+			history->requestChatListMessage();
 		}
 	}
 }
 
 void Session::processNonChannelMessagesDeleted(const QVector<MTPint> &data) {
+	if (Ghowpengram::AntiDelete()) {
+		for (const auto &messageId : data) {
+			if (const auto item = nonChannelMessage(messageId.v)) {
+				item->markDeletedLocally();
+			}
+		}
+		return;
+	}
+
+	auto toDestroy = std::vector<not_null<HistoryItem*>>();
+	auto historiesToCheck = base::flat_set<not_null<History*>>();
 	for (const auto &messageId : data) {
 		if (const auto item = nonChannelMessage(messageId.v)) {
-			item->markDeletedLocally();
+			const auto history = item->history();
+			toDestroy.push_back(item);
+			historiesToCheck.emplace(history);
+		}
+	}
+	if (!toDestroy.empty()) {
+		notifyItemsAboutToBeDestroyed(toDestroy);
+		for (const auto &item : toDestroy) {
+			item->destroy();
+		}
+	}
+	for (const auto &history : historiesToCheck) {
+		if (!history->chatListMessageKnown()) {
+			history->requestChatListMessage();
 		}
 	}
 }

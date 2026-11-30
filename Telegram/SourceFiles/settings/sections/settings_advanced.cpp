@@ -26,6 +26,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "core/update_channel.h"
 #include "core/update_checker.h"
 #include "owpengram/owpengram_updater.h"
+#include "owpengram/ghowpengram_settings.h"
 #include "data/data_auto_download.h"
 #include "data/data_session.h"
 #include "export/export_manager.h"
@@ -1297,6 +1298,88 @@ void BuildExportSection(SectionBuilder &builder) {
 		.icon = { &st::menuIconExperimental },
 		.onClick = [showOther] { showOther(Experimental::Id()); },
 		.keywords = { u"experimental"_q, u"beta"_q, u"features"_q },
+	});
+
+	builder.addDivider();
+	builder.addSkip();
+	builder.addSubsectionTitle({
+		.id = u"advanced/ghowpengram"_q,
+		.title = rpl::single(u"Ghowpengram"_q),
+		.keywords = { u"ghowpengram"_q, u"ghost"_q, u"deleted"_q },
+	});
+
+	const auto addGhowpToggle = [&](
+			const QString &id,
+			const QString &title,
+			bool initial,
+			Fn<void(bool)> setter,
+			std::vector<QString> keywords) {
+		const auto button = builder.addButton({
+			.id = id,
+			.title = rpl::single(title),
+			.st = &st::settingsButtonNoIcon,
+			.toggled = rpl::single(initial),
+			.keywords = std::move(keywords),
+		});
+		if (button) {
+			button->toggledValue(
+			) | rpl::skip(1) | rpl::on_next([=](bool value) {
+				setter(value);
+			}, button->lifetime());
+		}
+	};
+
+	addGhowpToggle(
+		u"advanced/ghowpengram_antidelete"_q,
+		u"Сохранять удалённые сообщения"_q,
+		Ghowpengram::AntiDelete(),
+		Ghowpengram::SetAntiDelete,
+		{ u"deleted"_q, u"antidelete"_q, u"ghowpengram"_q });
+	addGhowpToggle(
+		u"advanced/ghowpengram_edithistory"_q,
+		u"Сохранять историю изменений"_q,
+		Ghowpengram::SaveEditHistory(),
+		Ghowpengram::SetSaveEditHistory,
+		{ u"edit"_q, u"history"_q, u"ghowpengram"_q });
+	addGhowpToggle(
+		u"advanced/ghowpengram_ghost_read"_q,
+		u"Ghost: не отправлять «прочитано»"_q,
+		Ghowpengram::GhostRead(),
+		Ghowpengram::SetGhostRead,
+		{ u"ghost"_q, u"read"_q, u"ghowpengram"_q });
+	addGhowpToggle(
+		u"advanced/ghowpengram_ghost_typing"_q,
+		u"Ghost: скрывать «печатает...»"_q,
+		Ghowpengram::GhostTyping(),
+		Ghowpengram::SetGhostTyping,
+		{ u"ghost"_q, u"typing"_q, u"ghowpengram"_q });
+	addGhowpToggle(
+		u"advanced/ghowpengram_ghost_online"_q,
+		u"Ghost: скрывать статус «в сети»"_q,
+		Ghowpengram::GhostOnline(),
+		Ghowpengram::SetGhostOnline,
+		{ u"ghost"_q, u"online"_q, u"ghowpengram"_q });
+
+	const auto markerLifetime = std::make_shared<rpl::event_stream<QString>>();
+	builder.addButton({
+		.id = u"advanced/ghowpengram_marker"_q,
+		.title = rpl::single(u"Маркер удалённых сообщений"_q),
+		.st = &st::settingsButtonNoIcon,
+		.label = rpl::single(Ghowpengram::DeletedMarker())
+			| rpl::then(markerLifetime->events()),
+		.onClick = [=] {
+			static const QStringList kMarkers = {
+				u"⊘ "_q,
+				u"✕ "_q,
+				u"🗑 "_q,
+				u"[del] "_q,
+			};
+			const auto idx = kMarkers.indexOf(Ghowpengram::DeletedMarker());
+			const auto next = kMarkers[(idx + 1) % kMarkers.size()];
+			Ghowpengram::SetDeletedMarker(next);
+			markerLifetime->fire_copy(next);
+		},
+		.keywords = { u"marker"_q, u"deleted"_q, u"ghowpengram"_q },
 	});
 }
 
