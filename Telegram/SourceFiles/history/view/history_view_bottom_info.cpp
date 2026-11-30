@@ -501,7 +501,7 @@ void BottomInfo::layoutDateText() {
 	const auto author = _data.author;
 	const auto prefix = !author.isEmpty() ? u", "_q : QString();
 	const auto deletedPrefix = (_data.flags & Data::Flag::Deleted)
-		? u"[deleted] "_q
+		? u"⊘ "_q
 		: QString();
 	const auto date = deletedPrefix + (editedPrimary
 		? FormatEditedDate(_data.date, _data.editedDate)

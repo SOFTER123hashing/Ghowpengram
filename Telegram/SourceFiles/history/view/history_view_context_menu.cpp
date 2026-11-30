@@ -1960,6 +1960,58 @@ void FillContextMenuItems(
 				list->controller());
 		}
 	}
+	if (item && !item->editHistory().empty()) {
+		const auto history = item->editHistory();
+		const auto current = item->originalText();
+		const auto controller = list->controller();
+		result->addAction(u"История изменений"_q, [=] {
+			controller->show(Box([=](not_null<Ui::GenericBox*> box) {
+				box->setTitle(rpl::single(u"История изменений"_q));
+				auto allText = QString();
+				for (auto i = 0; i < int(history.size()); ++i) {
+					const auto header = u"Версия %1:"_q.arg(i + 1);
+					box->addRow(
+						object_ptr<Ui::FlatLabel>(
+							box,
+							rpl::single(header),
+							st::boxLabel),
+						st::boxRowPadding);
+					const auto label = box->addRow(
+						object_ptr<Ui::FlatLabel>(
+							box,
+							rpl::single(history[i].text),
+							st::boxLabel),
+						st::boxRowPadding);
+					label->setSelectable(true);
+					allText += header + '\n' + history[i].text + u"\n\n"_q;
+				}
+				const auto currentHeader = u"Текущая версия:"_q;
+				box->addRow(
+					object_ptr<Ui::FlatLabel>(
+						box,
+						rpl::single(currentHeader),
+						st::boxLabel),
+					st::boxRowPadding);
+				const auto currentLabel = box->addRow(
+					object_ptr<Ui::FlatLabel>(
+						box,
+						rpl::single(current.text),
+						st::boxLabel),
+					st::boxRowPadding);
+				currentLabel->setSelectable(true);
+				allText += currentHeader + '\n' + current.text;
+				box->addButton(tr::lng_close(), [=] {
+					box->closeBox();
+				});
+				box->addLeftButton(
+					rpl::single(u"Копировать всё"_q),
+					[=] {
+						QGuiApplication::clipboard()->setText(allText);
+						controller->showToast(u"Скопировано"_q);
+					});
+			}));
+		}, &st::menuIconEdit);
+	}
 }
 
 base::unique_qptr<Ui::PopupMenu> FillContextMenu(
