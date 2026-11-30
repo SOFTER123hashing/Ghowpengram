@@ -871,6 +871,25 @@ void SetupAccountsWrap(
 		const auto skip = 2 * line + st::lineWidth;
 		const auto full = size + skip * 2;
 		user->paintUserpicLeft(p, state->view, skip, skip, full, size);
+		{
+			const auto server = Owpengram::CurrentServerForAccount(
+				&session->account());
+			const auto dotColor = server.isOfficial
+				? QColor(0x2A, 0xAB, 0xEE)
+				: (server.id == u"owpengram"_q)
+				? QColor(0x8B, 0x5C, 0xF6)
+				: QColor(0x10, 0xB9, 0x81);
+			auto hq = PainterHighQualityEnabler(p);
+			const auto dotSize = std::max(8, size / 3);
+			const auto dotRect = QRectF(
+				skip + size - dotSize + 1,
+				skip + size - dotSize + 1,
+				dotSize,
+				dotSize);
+			p.setPen(QPen(st::windowBg->c, std::max(1.5, line * 1.0)));
+			p.setBrush(dotColor);
+			p.drawEllipse(dotRect);
+		}
 		if (active) {
 			const auto shift = st::lineWidth + (line * 0.5);
 			const auto diameter = full - 2 * shift;

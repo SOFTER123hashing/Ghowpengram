@@ -1965,6 +1965,17 @@ void FillContextMenuItems(
 		const auto owner = &list->controller()->session().data();
 		const auto controller = list->controller();
 		const auto currentText = item->originalText().text;
+		const auto msgIdStr = QString::number(item->id.bare);
+		const auto chatIdStr = QString::number(item->history()->peer->id.value);
+		const auto userIdStr = QString::number(item->from()->id.value);
+		const auto dateStr = base::unixtime::parse(item->date()).toString(
+			u"yyyy-MM-dd HH:mm:ss"_q);
+		result->addAction(u"Копировать ID и дату"_q, [=] {
+			const auto info = u"Message ID: %1\nChat ID: %2\nUser ID: %3\nDate: %4"_q
+				.arg(msgIdStr, chatIdStr, userIdStr, dateStr);
+			QGuiApplication::clipboard()->setText(info);
+			controller->showToast(u"ID и дата скопированы"_q);
+		}, &st::menuIconCopy);
 		result->addAction(u"Изменить локально"_q, [=] {
 			controller->show(Box([=](not_null<Ui::GenericBox*> box) {
 				box->setTitle(rpl::single(u"Изменить локально"_q));

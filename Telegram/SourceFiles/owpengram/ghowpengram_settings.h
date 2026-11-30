@@ -27,6 +27,14 @@ inline void SetAntiDelete(bool value) {
 	detail::Store().setValue(u"anti_delete"_q, value);
 }
 
+[[nodiscard]] inline bool KeepTTL() {
+	return detail::Store().value(u"keep_ttl"_q, true).toBool();
+}
+
+inline void SetKeepTTL(bool value) {
+	detail::Store().setValue(u"keep_ttl"_q, value);
+}
+
 [[nodiscard]] inline bool SaveEditHistory() {
 	return detail::Store().value(u"save_edit_history"_q, true).toBool();
 }

@@ -1336,6 +1336,12 @@ void BuildExportSection(SectionBuilder &builder) {
 		Ghowpengram::SetAntiDelete,
 		{ u"deleted"_q, u"antidelete"_q, u"ghowpengram"_q });
 	addGhowpToggle(
+		u"advanced/ghowpengram_keepttl"_q,
+		u"Сохранять одноразовые (TTL) медиа"_q,
+		Ghowpengram::KeepTTL(),
+		Ghowpengram::SetKeepTTL,
+		{ u"ttl"_q, u"ephemeral"_q, u"ghowpengram"_q });
+	addGhowpToggle(
 		u"advanced/ghowpengram_edithistory"_q,
 		u"Сохранять историю изменений"_q,
 		Ghowpengram::SaveEditHistory(),

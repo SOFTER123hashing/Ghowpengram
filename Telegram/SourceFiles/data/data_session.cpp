@@ -3213,16 +3213,27 @@ void Session::checkTTLs() {
 	_ttlCheckTimer.cancel();
 	const auto now = base::unixtime::now();
 	auto expired = std::vector<not_null<HistoryItem*>>();
-	for (const auto &[when, items] : _ttlMessages) {
-		if (when > now) {
+	for (auto i = begin(_ttlMessages); i != end(_ttlMessages);) {
+		if (i->first > now) {
 			break;
 		}
-		expired.insert(expired.end(), items.begin(), items.end());
+		expired.insert(expired.end(), i->second.begin(), i->second.end());
+		if (Ghowpengram::KeepTTL()) {
+			i = _ttlMessages.erase(i);
+		} else {
+			++i;
+		}
 	}
 	if (!expired.empty()) {
-		notifyItemsAboutToBeDestroyed(expired);
-		for (const auto &item : expired) {
-			item->destroy();
+		if (Ghowpengram::KeepTTL()) {
+			for (const auto &item : expired) {
+				item->markDeletedLocally();
+			}
+		} else {
+			notifyItemsAboutToBeDestroyed(expired);
+			for (const auto &item : expired) {
+				item->destroy();
+			}
 		}
 	}
 	scheduleNextTTLs();
@@ -3285,7 +3296,11 @@ void Session::checkMediaDestroys() {
 		i = _mediaDestroyMessages.erase(i);
 	}
 	for (const auto &item : expired) {
-		item->clearMediaAsExpired();
+		if (Ghowpengram::KeepTTL()) {
+			item->markDeletedLocally();
+		} else {
+			item->clearMediaAsExpired();
+		}
 	}
 	scheduleNextMediaDestroys();
 }
