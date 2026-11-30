@@ -4,50 +4,50 @@
 
 # 👻 Ghowpengram Desktop
 
-**Форк [OwpenGram Desktop](https://github.com/owpengram/owpengram-desktop-client) с анти-удалением, историей изменений, Ghost-режимом и локальным редактированием сообщений.**
+**A fork of [OwpenGram Desktop](https://github.com/owpengram/owpengram-desktop-client) featuring anti-delete, edit history viewer, Ghost mode, and local message editing.**
 
-Ghowpengram сохраняет все возможности оригинального OwpenGram (подключение к официальному Telegram и любым self-hosted MTProto-серверам, независимые аккаунты) и добавляет инструменты приватности и контроля над перепиской.
+Ghowpengram keeps all features of the original OwpenGram (connecting to official Telegram and any self-hosted MTProto servers, isolated multi-account support) while adding privacy and message-control tools.
 
-> 🔗 Основан на **OwpenGram Desktop** (Telegram Desktop `v7.3.5`, MTProto API layer 232).
-
----
-
-## ✨ Что добавлено в форке
-
-- **Анти-удаление сообщений:** перехватывает `updateDeleteMessages` и `updateDeleteChannelMessages` — удалённые собеседником сообщения остаются в чате с маркером (`⊘ ` по умолчанию).
-- **Настраиваемый маркер удалённых сообщений:** выбор символа (`⊘ `, `✕ `, `🗑 `, `[del] `).
-- **История изменений сообщений:** при редактировании сообщения предыдущие версии текста сохраняются локально. В контекстном меню появляется пункт **«История изменений»** с просмотром всех версий и кнопкой **«Копировать всё»**.
-- **Локальное изменение сообщений:** пункт **«Изменить локально»** в контекстном меню любого сообщения позволяет изменить его текст только на вашем экране (старая версия при этом также сохраняется в историю изменений).
-- **Ghost-режим (режим призрака):**
-  - не отправлять статус «прочитано» (`ReadHistory`);
-  - не отправлять статус «печатает...» / «записывает голосовое...» (`SetTyping`);
-  - скрывать статус «в сети» (`UpdateStatus`).
-- **Раздел настроек Ghowpengram:** все тумблеры и выбор маркера вынесены в **Settings → Advanced → Ghowpengram** (настройки сохраняются между запусками).
+> 🔗 Built on **OwpenGram Desktop** (Telegram Desktop `v7.3.5`, MTProto API layer 232).
 
 ---
 
-## 📥 Где скачать сборку (Windows)
+## ✨ What's Added in This Fork
 
-Готовые сборки `Ghowpengram.exe` собираются автоматически через GitHub Actions:
-1. Откройте вкладку **[Actions](https://github.com/SOFTER123hashing/Ghowpengram/actions)**.
-2. Выберите последний успешный запуск **Build Ghowpengram (Windows)**.
-3. Скачайте архив **`Ghowpengram-win64`** из раздела **Artifacts**.
+- **Anti-Delete Messages:** intercepts `updateDeleteMessages` and `updateDeleteChannelMessages` — messages deleted by others stay visible in chat with a customizable marker (`⊘ ` by default).
+- **Customizable Deleted Marker:** cycle between `⊘ `, `✕ `, `🗑 `, and `[del] `.
+- **Message Edit History Viewer:** previous text versions are saved locally whenever a message is edited. Right-click an edited message and choose **«История изменений»** (Edit History) to view all versions and copy them.
+- **Local Message Editing:** right-click any message and select **«Изменить локально»** (Edit Locally) to modify its displayed text on your screen only (the previous text is preserved in edit history).
+- **Ghost Mode:**
+  - don't send read receipts (`ReadHistory`);
+  - don't send typing / recording status (`SetTyping`);
+  - hide online status (`UpdateStatus`).
+- **Ghowpengram Settings Section:** all toggles and marker selection are available under **Settings → Advanced → Ghowpengram** and persist across restarts.
 
 ---
 
-## 🛠️ Сборка вручную (Windows)
+## 📥 Download (Windows)
+
+`Ghowpengram.exe` is built automatically via GitHub Actions:
+1. Open the **[Actions](https://github.com/SOFTER123hashing/Ghowpengram/actions)** tab.
+2. Select the latest successful **Build Ghowpengram (Windows)** run.
+3. Download **`Ghowpengram-win64`** from **Artifacts**.
+
+---
+
+## 🛠️ Manual Build (Windows)
 
 ```bat
 build-windows.bat
 ```
 
-Требуется Visual Studio 2022 с компонентами C++ Desktop Development, CMake и Python. Итоговый бинарник собирается в `out\Release\Ghowpengram.exe`.
+Requires Visual Studio 2022 with C++ Desktop Development, CMake, and Python. The output binary is placed in `out\Release\Ghowpengram.exe`.
 
 ---
 
-## 🌐 Мульти-сервер (из OwpenGram)
+## 🌐 Multi-Server Support (from OwpenGram)
 
-На экране входа выберите нужный сервер:
-- **Telegram** — официальная сеть;
-- **OwpenGram** — публичный сервер проекта;
-- **Custom** — любой ваш или сторонний MTProto-сервер (`host:port`).
+On the login screen, choose a server:
+- **Telegram** — the official network;
+- **OwpenGram** — the project's public server;
+- **Custom** — any self-hosted or community MTProto server (`host:port`).
