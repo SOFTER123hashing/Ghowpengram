@@ -16,6 +16,19 @@ jobs:
         with:
           submodules: recursive
 
+      - name: Increase Windows pagefile for MSVC PCH
+        shell: pwsh
+        run: |
+          $cs = Get-CimInstance Win32_ComputerSystem
+          if ($cs.AutomaticManagedPagefile) {
+            Set-CimInstance -InputObject $cs -Property @{ AutomaticManagedPagefile = $false }
+          }
+          $pf = Get-CimInstance Win32_PageFileSetting -Filter "Name='C:\\pagefile.sys'"
+          if ($pf) {
+            Set-CimInstance -InputObject $pf -Property @{ InitialSize = 16384; MaximumSize = 32768 }
+          }
+          Get-CimInstance Win32_PageFileUsage | Select-Object Name, AllocatedBaseSize, CurrentUsage
+
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
@@ -53,7 +66,7 @@ jobs:
       - name: Build Release
         shell: cmd
         run: |
-          msbuild out\Telegram.sln /t:Telegram /p:Configuration=Release /p:PreferredToolArchitecture=x64 /p:CL_MPCount=3 /m:1 /nr:false /v:minimal
+          msbuild out\Telegram.sln /t:Telegram /p:Configuration=Release /p:PreferredToolArchitecture=x64 /p:CL_MPCount=2 /m:1 /nr:false /v:minimal
 
       - name: Upload Ghowpengram.exe
         uses: actions/upload-artifact@v4
