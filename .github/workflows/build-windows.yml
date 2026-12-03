@@ -61,6 +61,16 @@ jobs:
           set "PKG_CONFIG_PATH=/c/Libraries/win64/local/lib/pkgconfig"
           call Telegram\build\prepare\win.bat silent
 
+      - name: Trim Libraries for 10GB cache
+        if: steps.cache-libs.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: |
+          Get-ChildItem ..\Libraries -Directory -Recurse -Force -Filter ".git" -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+          Get-ChildItem ..\Libraries\win64 -Directory -Filter "Qt-*" -ErrorAction SilentlyContinue | ForEach-Object {
+            $doc = Join-Path $_.FullName "doc"
+            if (Test-Path $doc) { Remove-Item $doc -Recurse -Force -ErrorAction SilentlyContinue }
+          }
+
       - name: Configure CMake
         shell: cmd
         working-directory: Telegram
@@ -74,7 +84,7 @@ jobs:
       - name: Build Release
         shell: cmd
         run: |
-          msbuild out\Telegram.sln /t:Telegram /p:Configuration=Release /p:PreferredToolArchitecture=x64 /p:CL_MPCount=2 /m:1 /nr:false /v:minimal
+          msbuild out\Telegram.sln /t:Telegram /p:Configuration=Release /p:PreferredToolArchitecture=x64 /p:CL_MPCount=4 /m:1 /nr:false /v:minimal
 
       - name: Upload Ghowpengram.exe
         uses: actions/upload-artifact@v4
