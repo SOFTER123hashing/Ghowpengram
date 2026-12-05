@@ -79,12 +79,12 @@ jobs:
           set "API_HASH=${{ secrets.TDESKTOP_API_HASH }}"
           if "%API_ID%"=="" set "API_ID=17349"
           if "%API_HASH%"=="" set "API_HASH=344583e45741c457fe1862106095a5eb"
-          call configure.bat x64 -D TDESKTOP_API_ID=%API_ID% -D TDESKTOP_API_HASH=%API_HASH% -D CMAKE_MSVC_DEBUG_INFORMATION_FORMAT=Embedded -D DESKTOP_APP_DISABLE_AUTOUPDATE=OFF -D OWPENGRAM_BUILD=0
+          call configure.bat x64 -D TDESKTOP_API_ID=%API_ID% -D TDESKTOP_API_HASH=%API_HASH% -D CMAKE_MSVC_DEBUG_INFORMATION_FORMAT= -D DESKTOP_APP_DISABLE_AUTOUPDATE=OFF -D OWPENGRAM_BUILD=0
 
       - name: Build Release
         shell: cmd
         run: |
-          msbuild out\Telegram.sln /t:Telegram /p:Configuration=Release /p:PreferredToolArchitecture=x64 /p:CL_MPCount=4 /m:1 /nr:false /v:minimal
+          msbuild out\Telegram.sln /t:Telegram /p:Configuration=Release /p:PreferredToolArchitecture=x64 /p:CL_MPCount=3 /m:1 /nr:false /v:minimal
 
       - name: Upload Ghowpengram.exe
         uses: actions/upload-artifact@v4
